@@ -1,0 +1,31 @@
+name: Import FANSTAR source ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract playable Godot project
+        run: |
+          test -f fanstar-source.zip || { echo "Upload fanstar-source.zip to the repository root first."; exit 1; }
+          mkdir -p /tmp/fanstar-import
+          unzip -q fanstar-source.zip -d /tmp/fanstar-import
+          test -f /tmp/fanstar-import/godot_project/project.godot || { echo "godot_project/project.godot not found in ZIP."; exit 1; }
+          rm -rf godot_project
+          cp -a /tmp/fanstar-import/godot_project ./godot_project
+          rm fanstar-source.zip
+
+      - name: Commit imported project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot_project fanstar-source.zip
+          git commit -m "Import FANSTAR Godot project"
+          git push
