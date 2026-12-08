@@ -49,6 +49,9 @@ jobs:
           unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
           mv templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
 
+      - name: Install Godot Android build template
+        run: timeout 180s godot --headless --editor --path godot_project --install-android-build-template --quit
+
       - name: Import and validate project
         run: godot --headless --editor --path godot_project --quit
 
