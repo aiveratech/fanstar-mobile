@@ -1,0 +1,126 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/mobile_controls.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="2_joy"]
+
+[node name="MobileControls" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="LookDragZone" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="TopRow" type="HBoxContainer" parent="SafeArea"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="StatsLabel" type="Label" parent="SafeArea/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Creator · 500 ₺ · 0 Takipçi · Gün 1 09:00"
+
+[node name="MenuButton" type="Button" parent="SafeArea/TopRow"]
+custom_minimum_size = Vector2(96, 44)
+layout_mode = 2
+text = "Menü"
+
+[node name="PromptLabel" type="Label" parent="SafeArea"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0.960784, 0.619608, 0.0431373, 1)
+theme_override_font_sizes/font_size = 18
+text = "Etkileş"
+
+[node name="BottomRow" type="HBoxContainer" parent="SafeArea"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="JoystickBase" type="Panel" parent="SafeArea/BottomRow"]
+custom_minimum_size = Vector2(140, 140)
+layout_mode = 2
+script = ExtResource("2_joy")
+
+[node name="Knob" type="Panel" parent="SafeArea/BottomRow/JoystickBase"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 0
+offset_left = 42.0
+offset_top = 42.0
+offset_right = 98.0
+offset_bottom = 98.0
+mouse_filter = 2
+
+[node name="Spacer" type="Control" parent="SafeArea/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="InteractButton" type="Button" parent="SafeArea/BottomRow"]
+custom_minimum_size = Vector2(110, 56)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Etkileş"
+
+[node name="ActionPad" type="VBoxContainer" parent="SafeArea/BottomRow"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 12
+
+[node name="SprintButton" type="Button" parent="SafeArea/BottomRow/ActionPad"]
+custom_minimum_size = Vector2(88, 52)
+layout_mode = 2
+text = "Koş"
+
+[node name="JumpButton" type="Button" parent="SafeArea/BottomRow/ActionPad"]
+custom_minimum_size = Vector2(88, 52)
+layout_mode = 2
+text = "Zıpla"
+
+[node name="NoticePanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -90.0
+offset_right = 210.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="NoticePanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="NoticeLabel" type="Label" parent="NoticePanel/VBox"]
+layout_mode = 2
+text = "Notice"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CloseButton" type="Button" parent="NoticePanel/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Tamam"

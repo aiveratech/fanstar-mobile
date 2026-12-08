@@ -1,0 +1,172 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/star_os_tablet.gd" id="1_tablet"]
+
+[node name="StarOSTablet" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tablet")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.78)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 36.0
+offset_right = -36.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="StatsLabel" type="Label" parent="Panel/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "StarOS"
+
+[node name="CloseButton" type="Button" parent="Panel/VBox/HeaderRow"]
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+text = "Kapat"
+
+[node name="TabContainer" type="TabContainer" parent="Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Create" type="VBoxContainer" parent="Panel/VBox/TabContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleInput" type="LineEdit" parent="Panel/VBox/TabContainer/Create"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+placeholder_text = "İçerik Başlığı"
+
+[node name="FormatOption" type="OptionButton" parent="Panel/VBox/TabContainer/Create"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="TopicOption" type="OptionButton" parent="Panel/VBox/TabContainer/Create"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="PublishButton" type="Button" parent="Panel/VBox/TabContainer/Create"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Çek ve Yayınla (-25 Enerji)"
+
+[node name="ResultLabel" type="Label" parent="Panel/VBox/TabContainer/Create"]
+layout_mode = 2
+text = "Henüz yayın yapılmadı."
+autowrap_mode = 2
+
+[node name="StarFeed" type="VBoxContainer" parent="Panel/VBox/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SummaryLabel" type="Label" parent="Panel/VBox/TabContainer/StarFeed"]
+layout_mode = 2
+text = "@creator"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/VBox/TabContainer/StarFeed"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FeedList" type="VBoxContainer" parent="Panel/VBox/TabContainer/StarFeed/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Shop" type="VBoxContainer" parent="Panel/VBox/TabContainer"]
+visible = false
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/VBox/TabContainer/Shop"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ShopList" type="VBoxContainer" parent="Panel/VBox/TabContainer/Shop/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Economy" type="VBoxContainer" parent="Panel/VBox/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SummaryLabel" type="Label" parent="Panel/VBox/TabContainer/Economy"]
+layout_mode = 2
+text = "Ekonomi"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/VBox/TabContainer/Economy"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LedgerList" type="VBoxContainer" parent="Panel/VBox/TabContainer/Economy/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Agency" type="VBoxContainer" parent="Panel/VBox/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FoundRow" type="HBoxContainer" parent="Panel/VBox/TabContainer/Agency"]
+layout_mode = 2
+
+[node name="AgencyNameInput" type="LineEdit" parent="Panel/VBox/TabContainer/Agency/FoundRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "NovaStar Media"
+
+[node name="FoundButton" type="Button" parent="Panel/VBox/TabContainer/Agency/FoundRow"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "Ajansı Kur (2.500 ₺)"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/VBox/TabContainer/Agency"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AgencyList" type="VBoxContainer" parent="Panel/VBox/TabContainer/Agency/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Missions" type="VBoxContainer" parent="Panel/VBox/TabContainer"]
+visible = false
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/VBox/TabContainer/Missions"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MissionList" type="VBoxContainer" parent="Panel/VBox/TabContainer/Missions/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8

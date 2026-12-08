@@ -1,0 +1,314 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://scripts/studio/starter_apartment.gd" id="1_apt"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mobile_controls.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable_station.gd" id="4_station"]
+[ext_resource type="PackedScene" path="res://scenes/ui/star_os_tablet.tscn" id="5_tablet"]
+
+[sub_resource type="Environment" id="Environment_studio"]
+background_mode = 1
+background_color = Color(0.043, 0.055, 0.078, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.65, 0.85, 1)
+ambient_light_energy = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.36, 0.25, 0.17, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+size = Vector3(9, 0.2, 7.6)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(9, 0.2, 7.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.12, 0.14, 0.19, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mesh_wall_ns"]
+size = Vector3(9, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_ns"]
+size = Vector3(9, 3.2, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_ew"]
+size = Vector3(0.2, 3.2, 7.6)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_ew"]
+size = Vector3(0.2, 3.2, 7.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_walnut"]
+albedo_color = Color(0.29, 0.19, 0.13, 1)
+roughness = 0.58
+
+[sub_resource type="BoxMesh" id="Mesh_desk"]
+size = Vector3(2.2, 0.78, 0.9)
+
+[sub_resource type="BoxShape3D" id="Shape_desk"]
+size = Vector3(2.2, 0.78, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="Mat_screen"]
+albedo_color = Color(0.1, 0.15, 0.24, 1)
+emission_enabled = true
+emission = Color(0.18, 0.42, 0.72, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="BoxMesh" id="Mesh_monitor"]
+size = Vector3(0.95, 0.52, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bed"]
+albedo_color = Color(0.75, 0.36, 0.06, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mesh_bed"]
+size = Vector3(1.7, 0.52, 2.2)
+
+[sub_resource type="BoxShape3D" id="Shape_bed"]
+size = Vector3(1.7, 0.52, 2.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ring_glow"]
+albedo_color = Color(1, 0.96, 0.82, 1)
+emission_enabled = true
+emission = Color(1, 0.92, 0.72, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="TorusMesh" id="Mesh_ringlight"]
+inner_radius = 0.22
+outer_radius = 0.28
+
+[sub_resource type="SphereShape3D" id="Shape_trigger"]
+radius = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_marker"]
+transparency = 1
+albedo_color = Color(0.96, 0.62, 0.04, 0.35)
+
+[sub_resource type="TorusMesh" id="Mesh_marker"]
+inner_radius = 0.4
+outer_radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_softbox"]
+albedo_color = Color(0.95, 0.96, 1, 1)
+emission_enabled = true
+emission = Color(0.96, 0.96, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="BoxMesh" id="Mesh_softbox"]
+size = Vector3(0.55, 0.42, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="Mat_acoustic"]
+albedo_color = Color(0.16, 0.21, 0.3, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Mesh_acoustic"]
+size = Vector3(2.8, 1.35, 0.08)
+
+[node name="StarterApartment" type="Node3D"]
+script = ExtResource("1_apt")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_studio")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 4, 6, 4)
+light_color = Color(1, 0.945098, 0.84, 1)
+light_energy = 1.35
+shadow_enabled = true
+
+[node name="StudioLamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.3, -2.4)
+light_color = Color(0.96, 0.62, 0.04, 1)
+light_energy = 1.6
+omni_range = 8.0
+
+[node name="RoomGeometry" type="StaticBody3D" parent="."]
+
+[node name="FloorMesh" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = SubResource("Mat_floor")
+
+[node name="FloorCol" type="CollisionShape3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("Shape_floor")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -3.8)
+mesh = SubResource("Mesh_wall_ns")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="BackWallCol" type="CollisionShape3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -3.8)
+shape = SubResource("Shape_wall_ns")
+
+[node name="FrontWallMesh" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 3.8)
+mesh = SubResource("Mesh_wall_ns")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="FrontWallCol" type="CollisionShape3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 3.8)
+shape = SubResource("Shape_wall_ns")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.6, 0)
+mesh = SubResource("Mesh_wall_ew")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="LeftWallCol" type="CollisionShape3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.6, 0)
+shape = SubResource("Shape_wall_ew")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.6, 0)
+mesh = SubResource("Mesh_wall_ew")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="RightWallCol" type="CollisionShape3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.6, 0)
+shape = SubResource("Shape_wall_ew")
+
+[node name="CreatorDesk" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, -2.85)
+
+[node name="DeskMesh" type="MeshInstance3D" parent="CreatorDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+mesh = SubResource("Mesh_desk")
+surface_material_override/0 = SubResource("Mat_walnut")
+
+[node name="DeskCol" type="CollisionShape3D" parent="CreatorDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+shape = SubResource("Shape_desk")
+
+[node name="MonitorMesh" type="MeshInstance3D" parent="CreatorDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -0.22)
+mesh = SubResource("Mesh_monitor")
+surface_material_override/0 = SubResource("Mat_screen")
+
+[node name="SecondMonitor" type="MeshInstance3D" parent="CreatorDesk"]
+transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, 0.95, 1.08, -0.08)
+visible = false
+mesh = SubResource("Mesh_monitor")
+surface_material_override/0 = SubResource("Mat_screen")
+
+[node name="PCStation" type="Area3D" parent="CreatorDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 1.2)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_station")
+station_id = "pc"
+prompt_key = "interact_pc"
+
+[node name="Shape" type="CollisionShape3D" parent="CreatorDesk/PCStation"]
+shape = SubResource("Shape_trigger")
+
+[node name="MarkerRing" type="MeshInstance3D" parent="CreatorDesk/PCStation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47, 0)
+mesh = SubResource("Mesh_marker")
+surface_material_override/0 = SubResource("Mat_marker")
+
+[node name="CameraRigProp" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -2.2)
+
+[node name="RingLight" type="MeshInstance3D" parent="CameraRigProp"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.56, 0)
+mesh = SubResource("Mesh_ringlight")
+surface_material_override/0 = SubResource("Mat_ring_glow")
+
+[node name="SoftboxProp" type="MeshInstance3D" parent="CameraRigProp"]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, -0.85, 1.72, -0.15)
+visible = false
+mesh = SubResource("Mesh_softbox")
+surface_material_override/0 = SubResource("Mat_softbox")
+
+[node name="AcousticPanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 1.85, -3.66)
+visible = false
+mesh = SubResource("Mesh_acoustic")
+surface_material_override/0 = SubResource("Mat_acoustic")
+
+[node name="CameraStation" type="Area3D" parent="CameraRigProp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.5, 1.0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_station")
+station_id = "camera_rig"
+prompt_key = "interact_camera"
+
+[node name="Shape" type="CollisionShape3D" parent="CameraRigProp/CameraStation"]
+shape = SubResource("Shape_trigger")
+
+[node name="MarkerRing" type="MeshInstance3D" parent="CameraRigProp/CameraStation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47, 0)
+mesh = SubResource("Mesh_marker")
+surface_material_override/0 = SubResource("Mat_marker")
+
+[node name="BedProp" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0, 1.85)
+
+[node name="BedMesh" type="MeshInstance3D" parent="BedProp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+mesh = SubResource("Mesh_bed")
+surface_material_override/0 = SubResource("Mat_bed")
+
+[node name="BedCol" type="CollisionShape3D" parent="BedProp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+shape = SubResource("Shape_bed")
+
+[node name="BedStation" type="Area3D" parent="BedProp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0.5, -0.1)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_station")
+station_id = "bed"
+prompt_key = "interact_bed"
+
+[node name="Shape" type="CollisionShape3D" parent="BedProp/BedStation"]
+shape = SubResource("Shape_trigger")
+
+[node name="MarkerRing" type="MeshInstance3D" parent="BedProp/BedStation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47, 0)
+mesh = SubResource("Mesh_marker")
+surface_material_override/0 = SubResource("Mat_marker")
+
+[node name="WardrobeStation" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.5, 1.85)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_station")
+station_id = "wardrobe"
+prompt_key = "interact_wardrobe"
+
+[node name="Shape" type="CollisionShape3D" parent="WardrobeStation"]
+shape = SubResource("Shape_trigger")
+
+[node name="MarkerRing" type="MeshInstance3D" parent="WardrobeStation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47, 0)
+mesh = SubResource("Mesh_marker")
+surface_material_override/0 = SubResource("Mat_marker")
+
+[node name="DoorStation" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.5, 3.0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_station")
+station_id = "door"
+prompt_key = "interact_door"
+
+[node name="Shape" type="CollisionShape3D" parent="DoorStation"]
+shape = SubResource("Shape_trigger")
+
+[node name="MarkerRing" type="MeshInstance3D" parent="DoorStation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47, 0)
+mesh = SubResource("Mesh_marker")
+surface_material_override/0 = SubResource("Mat_marker")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.05, 0.6)
+
+[node name="MobileControls" parent="." instance=ExtResource("3_hud")]
+
+[node name="StarOSTablet" parent="." instance=ExtResource("5_tablet")]
+
