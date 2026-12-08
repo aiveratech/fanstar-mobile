@@ -16,6 +16,7 @@ env:
 jobs:
   export:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -47,9 +48,6 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
           mv templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
-
-      - name: Install Godot Android build template
-        run: godot --headless --editor --path godot_project --install-android-build-template
 
       - name: Import and validate project
         run: godot --headless --editor --path godot_project --quit
