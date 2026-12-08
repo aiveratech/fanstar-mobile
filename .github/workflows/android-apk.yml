@@ -17,7 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Godot
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Godot and export templates
+        shell: bash
         run: |
           BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
           wget -q "$BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
@@ -26,17 +36,22 @@ jobs:
           sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
           mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-          sudo mv templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          mv templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
 
-      - name: Import project
+      - name: Install Godot Android build template
+        run: godot --headless --editor --path godot_project --install-android-build-template
+
+      - name: Import and validate project
         run: godot --headless --editor --path godot_project --quit
 
-      - name: Validate project
-        run: godot --headless --path godot_project --editor --quit
+      - name: Export debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path godot_project --export-debug "Android APK" build/FANSTAR-debug.apk
 
-      - name: Upload project source snapshot
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: fanstar-godot-project
-          path: godot_project/
+          name: FANSTAR-Android-APK
+          path: build/FANSTAR-debug.apk
           if-no-files-found: error
