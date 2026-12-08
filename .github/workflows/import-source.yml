@@ -12,20 +12,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract playable Godot project
+      - name: Locate and extract source ZIP
+        shell: bash
         run: |
-          test -f fanstar-source.zip || { echo "Upload fanstar-source.zip to the repository root first."; exit 1; }
+          mapfile -t ZIP_FILES < <(find . -maxdepth 1 -type f -name '*.zip' -printf '%f\n')
+          if [ "${#ZIP_FILES[@]}" -ne 1 ]; then
+            echo "Expected exactly one ZIP file in repository root; found ${#ZIP_FILES[@]}."
+            printf '%s\n' "${ZIP_FILES[@]}"
+            exit 1
+          fi
+          ZIP_FILE="${ZIP_FILES[0]}"
           mkdir -p /tmp/fanstar-import
-          unzip -q fanstar-source.zip -d /tmp/fanstar-import
-          test -f /tmp/fanstar-import/godot_project/project.godot || { echo "godot_project/project.godot not found in ZIP."; exit 1; }
+          unzip -q "$ZIP_FILE" -d /tmp/fanstar-import
+          PROJECT_FILE="$(find /tmp/fanstar-import -path '*/godot_project/project.godot' -print -quit)"
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "Could not find godot_project/project.godot inside ZIP."
+            find /tmp/fanstar-import -maxdepth 3 -type f | head -80
+            exit 1
+          fi
+          PROJECT_DIR="${PROJECT_FILE%/project.godot}"
           rm -rf godot_project
-          cp -a /tmp/fanstar-import/godot_project ./godot_project
-          rm fanstar-source.zip
+          cp -a "$PROJECT_DIR" ./godot_project
+          rm -- "$ZIP_FILE"
 
       - name: Commit imported project
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add godot_project fanstar-source.zip
+          git add -A godot_project
+          git add -u
           git commit -m "Import FANSTAR Godot project"
           git push
