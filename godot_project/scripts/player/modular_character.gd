@@ -201,7 +201,7 @@ func rebuild_from_appearance(app: Dictionary) -> void:
 
 	# Clean Inset Eyes (NO dark outer socket sphere!)
 	for side in [-1.0, 1.0]:
-		var ex := side * 0.0325
+		var ex: float = side * 0.0325
 		var ey := 0.0155
 		var ez := -0.084
 
