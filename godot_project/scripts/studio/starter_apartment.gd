@@ -129,6 +129,9 @@ func _build_studio_visuals() -> void:
 		leaf.material_override = plant_mat if i % 2 == 0 else leaf_light
 		add_child(leaf)
 
+	# Replace low-detail placeholder dressing with imported CC0 furniture when available.
+	_build_imported_furniture()
+
 	# Warm practical fill light reduces the harsh single-shadow look on mobile.
 	var fill := OmniLight3D.new()
 	fill.name = "StudioWarmFill"
@@ -169,3 +172,65 @@ func _add_visual_cylinder(node_name: String, radius: float, height: float, pos: 
 	instance.material_override = material
 	add_child(instance)
 	return instance
+
+func _build_imported_furniture() -> void:
+	var base := "res://assets/props/quaternius/furniture-pack/"
+	var old_placeholders := [
+		"CreatorShelf", "PlantPot", "PlantStem", "PlantLeaf",
+		"BedProp/BedMesh"
+	]
+	for node_path in old_placeholders:
+		var old_node := get_node_or_null(node_path)
+		if old_node != null:
+			old_node.visible = false
+
+	# Asset sizes are normalized from their imported mesh bounds at runtime.
+	_add_furniture_asset(base + "Bed.fbx", "QuaterniusBed", Vector3(-3.15, 0.0, 1.85), Vector3(1.75, 0.95, 2.25))
+	_add_furniture_asset(base + "BookCaseLargeBooks.fbx", "QuaterniusBookcase", Vector3(3.78, 0.0, -1.45), Vector3(0.42, 1.95, 1.55))
+	_add_furniture_asset(base + "ChairCushioned.fbx", "QuaterniusDeskChair", Vector3(-1.30, 0.0, -1.72), Vector3(0.82, 1.05, 0.82))
+	_add_furniture_asset(base + "Sofa.fbx", "QuaterniusSofa", Vector3(1.75, 0.0, 0.35), Vector3(1.95, 0.95, 0.92))
+	_add_furniture_asset(base + "CoffeeTable.fbx", "QuaterniusCoffeeTable", Vector3(1.72, 0.0, 1.42), Vector3(1.05, 0.48, 0.72))
+	_add_furniture_asset(base + "Lamp.fbx", "QuaterniusFloorLamp", Vector3(3.05, 0.0, 0.62), Vector3(0.42, 1.65, 0.42))
+	_add_furniture_asset(base + "Plant.fbx", "QuaterniusPlant", Vector3(-3.72, 0.0, -2.70), Vector3(0.75, 1.25, 0.75))
+	_add_furniture_asset(base + "Vase.fbx", "QuaterniusVase", Vector3(1.72, 0.48, 1.42), Vector3(0.24, 0.34, 0.24))
+
+func _add_furniture_asset(path: String, node_name: String, pos: Vector3, target_size: Vector3) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return
+	var instance := packed.instantiate() as Node3D
+	if instance == null:
+		return
+	instance.name = node_name
+	instance.position = pos
+	add_child(instance)
+	call_deferred("_fit_furniture_asset", instance, target_size)
+
+func _fit_furniture_asset(instance: Node3D, target_size: Vector3) -> void:
+	if not is_instance_valid(instance):
+		return
+	var meshes := instance.find_children("*", "MeshInstance3D", true, false)
+	var bounds := AABB()
+	var has_bounds := false
+	var inverse := instance.global_transform.affine_inverse()
+	for item in meshes:
+		var mesh_instance := item as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		var local_transform := inverse * mesh_instance.global_transform
+		var mesh_bounds := mesh_instance.get_aabb() * local_transform
+		if not has_bounds:
+			bounds = mesh_bounds
+			has_bounds = true
+		else:
+			bounds = bounds.merge(mesh_bounds)
+	if not has_bounds:
+		return
+	var size := bounds.size
+	if size.x <= 0.001 or size.y <= 0.001 or size.z <= 0.001:
+		return
+	var fit := minf(target_size.x / size.x, minf(target_size.y / size.y, target_size.z / size.z))
+	instance.scale = Vector3.ONE * fit
+	instance.position.y -= bounds.position.y * fit
