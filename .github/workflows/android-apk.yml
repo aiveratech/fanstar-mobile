@@ -1,4 +1,5 @@
 name: Android APK (debug)
+# Keep APK exports reproducible after automated asset imports.
 
 on:
   workflow_dispatch:
