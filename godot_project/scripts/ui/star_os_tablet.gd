@@ -39,6 +39,10 @@ func _ready() -> void:
 	close_btn.pressed.connect(func():
 		AudioManager.play_click()
 		visible = false
+		var scene_root := get_parent()
+		var mobile_hud := scene_root.get_node_or_null("MobileControls") if scene_root else null
+		if mobile_hud:
+			mobile_hud.visible = true
 		closed.emit()
 	)
 	publish_btn.pressed.connect(_on_publish_pressed)
@@ -51,6 +55,10 @@ func _ready() -> void:
 	refresh_all()
 
 func open_tab(tab_idx: int = 0) -> void:
+	var scene_root := get_parent()
+	var mobile_hud := scene_root.get_node_or_null("MobileControls") if scene_root else null
+	if mobile_hud:
+		mobile_hud.visible = false
 	visible = true
 	tab_container.current_tab = tab_idx
 	refresh_all()
