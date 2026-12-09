@@ -324,7 +324,7 @@ func rebuild_from_appearance(app: Dictionary) -> void:
 
 func _try_load_realistic_model(app: Dictionary) -> bool:
 	var gender := str(app.get("gender", "female"))
-	var default_path := "res://assets/characters/female.glb" if gender == "female" else "res://assets/characters/male.glb"
+	var default_path := "res://assets/characters/quaternius/universal-base/Superhero_Female_FullBody.gltf" if gender == "female" else "res://assets/characters/quaternius/universal-base/Superhero_Male_FullBody.gltf"
 	var model_path := str(app.get("model_path", default_path))
 	if not ResourceLoader.exists(model_path):
 		return false
