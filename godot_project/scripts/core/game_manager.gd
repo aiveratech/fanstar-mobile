@@ -41,7 +41,25 @@ const SECONDS_PER_GAME_MINUTE: float = 1.5
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().set_quit_on_go_back(false)
 	print("[FANSTAR] GameManager initialized (Phase 1)")
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
+			_autosave()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			# Android back button: save and return to menu instead of killing the app mid-session.
+			if current_state == GameState.PLAYING or current_state == GameState.PAUSED:
+				_autosave()
+				set_state(GameState.MENU)
+				load_scene("res://scenes/menus/main_menu.tscn")
+			else:
+				get_tree().quit()
+
+func _autosave() -> void:
+	if current_state == GameState.PLAYING or current_state == GameState.PAUSED:
+		SaveManager.save_game()
 
 func _process(delta: float) -> void:
 	if current_state == GameState.PLAYING:
