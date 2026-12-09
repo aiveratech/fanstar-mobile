@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/studio/starter_apartment.gd" id="1_apt"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -105,6 +105,12 @@ roughness = 0.95
 [sub_resource type="BoxMesh" id="Mesh_acoustic"]
 size = Vector3(2.8, 1.35, 0.08)
 
+[sub_resource type="BoxMesh" id="Mesh_front_wall_segment"]
+size = Vector3(3.3, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_front_wall_segment"]
+size = Vector3(3.3, 3.2, 0.2)
+
 [node name="StarterApartment" type="Node3D"]
 script = ExtResource("1_apt")
 
@@ -143,14 +149,23 @@ surface_material_override/0 = SubResource("Mat_wall")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -3.8)
 shape = SubResource("Shape_wall_ns")
 
-[node name="FrontWallMesh" type="MeshInstance3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 3.8)
-mesh = SubResource("Mesh_wall_ns")
+[node name="FrontWallLeftMesh" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 1.6, 3.8)
+mesh = SubResource("Mesh_front_wall_segment")
 surface_material_override/0 = SubResource("Mat_wall")
 
-[node name="FrontWallCol" type="CollisionShape3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 3.8)
-shape = SubResource("Shape_wall_ns")
+[node name="FrontWallLeftCol" type="CollisionShape3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 1.6, 3.8)
+shape = SubResource("Shape_front_wall_segment")
+
+[node name="FrontWallRightMesh" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.6, 3.8)
+mesh = SubResource("Mesh_front_wall_segment")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="FrontWallRightCol" type="CollisionShape3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.6, 3.8)
+shape = SubResource("Shape_front_wall_segment")
 
 [node name="LeftWallMesh" type="MeshInstance3D" parent="RoomGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.6, 0)
