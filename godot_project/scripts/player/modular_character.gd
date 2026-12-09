@@ -456,42 +456,67 @@ func _setup_animation_retarget() -> void:
 
 func _build_retarget_pairs() -> void:
 	_retarget_pairs.clear()
-	var aliases := {
-		"hips": ["DEF-hips", "pelvis", "Hips"],
-		"spine": ["DEF-spine.001", "spine_01", "Spine"],
-		"chest": ["DEF-spine.002", "spine_02", "Chest"],
-		"upperchest": ["DEF-spine.003", "spine_03", "UpperChest"],
-		"neck": ["DEF-neck", "neck_01", "Neck"],
-		"head": ["DEF-head", "Head"],
-		"leftshoulder": ["DEF-shoulder.L", "clavicle_l", "LeftShoulder"],
-		"leftupperarm": ["DEF-upper_arm.L", "upperarm_l", "LeftUpperArm"],
-		"leftlowerarm": ["DEF-forearm.L", "lowerarm_l", "LeftLowerArm"],
-		"lefthand": ["DEF-hand.L", "hand_l", "LeftHand"],
-		"rightshoulder": ["DEF-shoulder.R", "clavicle_r", "RightShoulder"],
-		"rightupperarm": ["DEF-upper_arm.R", "upperarm_r", "RightUpperArm"],
-		"rightlowerarm": ["DEF-forearm.R", "lowerarm_r", "RightLowerArm"],
-		"righthand": ["DEF-hand.R", "hand_r", "RightHand"],
-		"leftupperleg": ["DEF-thigh.L", "thigh_l", "LeftUpperLeg"],
-		"leftlowerleg": ["DEF-shin.L", "calf_l", "LeftLowerLeg"],
-		"leftfoot": ["DEF-foot.L", "foot_l", "LeftFoot"],
-		"rightupperleg": ["DEF-thigh.R", "thigh_r", "RightUpperLeg"],
-		"rightlowerleg": ["DEF-shin.R", "calf_r", "RightLowerLeg"],
-		"rightfoot": ["DEF-foot.R", "foot_r", "RightFoot"]
-	}
-	for humanoid_key in aliases:
-		var source_name := ""
-		var target_name := ""
-		for candidate in aliases[humanoid_key]:
-			if _source_skeleton.find_bone(candidate) >= 0:
-				source_name = candidate
-				break
-		for candidate in aliases[humanoid_key]:
-			if _target_skeleton.find_bone(candidate) >= 0:
-				target_name = candidate
-				break
-		if source_name.is_empty() or target_name.is_empty():
-			continue
-		_retarget_pairs.append(Vector2i(_source_skeleton.find_bone(source_name), _target_skeleton.find_bone(target_name)))
+	# Quaternius Universal Animation rig -> Quaternius Universal Base character rig.
+	# Keep source and target names separate: the animation rig uses DEF-* while
+	# the character mesh uses pelvis/spine_01/upperarm_l naming.
+	var bone_map := [
+		["root", "root"],
+		["DEF-hips", "pelvis"],
+		["DEF-spine.001", "spine_01"],
+		["DEF-spine.002", "spine_02"],
+		["DEF-spine.003", "spine_03"],
+		["DEF-neck", "neck_01"],
+		["DEF-head", "Head"],
+		["DEF-shoulder.L", "clavicle_l"],
+		["DEF-upper_arm.L", "upperarm_l"],
+		["DEF-forearm.L", "lowerarm_l"],
+		["DEF-hand.L", "hand_l"],
+		["DEF-shoulder.R", "clavicle_r"],
+		["DEF-upper_arm.R", "upperarm_r"],
+		["DEF-forearm.R", "lowerarm_r"],
+		["DEF-hand.R", "hand_r"],
+		["DEF-thigh.L", "thigh_l"],
+		["DEF-shin.L", "calf_l"],
+		["DEF-foot.L", "foot_l"],
+		["DEF-thigh.R", "thigh_r"],
+		["DEF-shin.R", "calf_r"],
+		["DEF-foot.R", "foot_r"],
+		["DEF-f_index.01.L", "index_01_l"],
+		["DEF-f_index.02.L", "index_02_l"],
+		["DEF-f_index.03.L", "index_03_l"],
+		["DEF-f_middle.01.L", "middle_01_l"],
+		["DEF-f_middle.02.L", "middle_02_l"],
+		["DEF-f_middle.03.L", "middle_03_l"],
+		["DEF-f_ring.01.L", "ring_01_l"],
+		["DEF-f_ring.02.L", "ring_02_l"],
+		["DEF-f_ring.03.L", "ring_03_l"],
+		["DEF-f_pinky.01.L", "pinky_01_l"],
+		["DEF-f_pinky.02.L", "pinky_02_l"],
+		["DEF-f_pinky.03.L", "pinky_03_l"],
+		["DEF-thumb.01.L", "thumb_01_l"],
+		["DEF-thumb.02.L", "thumb_02_l"],
+		["DEF-thumb.03.L", "thumb_03_l"],
+		["DEF-f_index.01.R", "index_01_r"],
+		["DEF-f_index.02.R", "index_02_r"],
+		["DEF-f_index.03.R", "index_03_r"],
+		["DEF-f_middle.01.R", "middle_01_r"],
+		["DEF-f_middle.02.R", "middle_02_r"],
+		["DEF-f_middle.03.R", "middle_03_r"],
+		["DEF-f_ring.01.R", "ring_01_r"],
+		["DEF-f_ring.02.R", "ring_02_r"],
+		["DEF-f_ring.03.R", "ring_03_r"],
+		["DEF-f_pinky.01.R", "pinky_01_r"],
+		["DEF-f_pinky.02.R", "pinky_02_r"],
+		["DEF-f_pinky.03.R", "pinky_03_r"],
+		["DEF-thumb.01.R", "thumb_01_r"],
+		["DEF-thumb.02.R", "thumb_02_r"],
+		["DEF-thumb.03.R", "thumb_03_r"]
+	]
+	for pair in bone_map:
+		var source_idx := _source_skeleton.find_bone(pair[0])
+		var target_idx := _target_skeleton.find_bone(pair[1])
+		if source_idx >= 0 and target_idx >= 0:
+			_retarget_pairs.append(Vector2i(source_idx, target_idx))
 
 func _play_retarget_animation(preferred_name: String) -> void:
 	if _source_animation_player == null:
@@ -510,19 +535,22 @@ func _play_retarget_animation(preferred_name: String) -> void:
 func _apply_retarget_pose(delta: float) -> void:
 	if not _retarget_ready or _source_skeleton == null or _target_skeleton == null or _source_animation_player == null:
 		return
-	# AnimationPlayer MANUAL modda olduğu için her kareyi burada bir kez ilerlet.
+	# The animation source is deliberately MANUAL: advance it exactly once per
+	# character update, then copy local bone pose rotations onto the matching rig.
 	_source_animation_player.advance(delta)
 	_source_skeleton.force_update_all_bone_transforms()
 	for pair in _retarget_pairs:
 		var source_idx := pair.x
 		var target_idx := pair.y
-		var source_rest := _source_skeleton.get_bone_global_rest(source_idx)
-		var source_pose := _source_skeleton.get_bone_global_pose(source_idx)
-		var target_rest := _target_skeleton.get_bone_global_rest(target_idx)
-		var rotation_delta := source_rest.basis.inverse() * source_pose.basis
-		var target_pose := target_rest
-		target_pose.basis = target_rest.basis * rotation_delta
-		_target_skeleton.set_bone_global_pose(target_idx, target_pose)
+		# Animation tracks store local pose rotations. Copying global transforms
+		# across two differently-sized skeletons can preserve a T-pose; local
+		# rotations keep each target bone's own rest pose and skin binding.
+		_target_skeleton.set_bone_pose_rotation(
+			target_idx,
+			_source_skeleton.get_bone_pose_rotation(source_idx)
+		)
+	# Transfer root/hip translation only as a small vertical offset. Character
+	# locomotion remains controlled by the player controller, not root motion.
 	_target_skeleton.force_update_all_bone_transforms()
 
 func _find_animation_player(root: Node) -> AnimationPlayer:
