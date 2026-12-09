@@ -24,6 +24,11 @@ var _nearest_station: InteractableStation = null
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
+	# Re-apply the saved creator choices after the character node is ready.
+	# This keeps the same gender, hair, skin, eyes and outfit in every gameplay scene.
+	var saved_appearance: Dictionary = SaveManager.current_payload.get("character_appearance", {})
+	if not saved_appearance.is_empty():
+		character_mesh.rebuild_from_appearance(saved_appearance)
 	sensor_area.area_entered.connect(_on_sensor_area_entered)
 	sensor_area.area_exited.connect(_on_sensor_area_exited)
 
