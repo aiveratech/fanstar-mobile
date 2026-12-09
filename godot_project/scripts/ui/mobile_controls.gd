@@ -1,6 +1,6 @@
 extends CanvasLayer
 class_name MobileControlsHUD
-## FANSTAR Mobile HUD & Touch Controls Overlay (Phase 2)
+## FANSTAR mobile HUD: responsive layout, movement, camera look and interaction.
 
 signal look_dragged(delta: Vector2)
 signal jump_pressed()
@@ -8,14 +8,14 @@ signal sprint_toggled(active: bool)
 signal interact_pressed()
 signal menu_pressed()
 
-@onready var joystick: VirtualJoystick = $SafeArea/BottomRow/JoystickBase
+@onready var joystick: VirtualJoystick = $SafeArea/Layout/BottomRow/JoystickBase
 @onready var look_pad: Control = $LookDragZone
-@onready var jump_btn: Button = $SafeArea/BottomRow/ActionPad/JumpButton
-@onready var sprint_btn: Button = $SafeArea/BottomRow/ActionPad/SprintButton
-@onready var interact_btn: Button = $SafeArea/BottomRow/InteractButton
-@onready var menu_btn: Button = $SafeArea/TopRow/MenuButton
-@onready var stats_label: Label = $SafeArea/TopRow/StatsLabel
-@onready var prompt_label: Label = $SafeArea/PromptLabel
+@onready var jump_btn: Button = $SafeArea/Layout/BottomRow/ActionPad/JumpButton
+@onready var sprint_btn: Button = $SafeArea/Layout/BottomRow/ActionPad/SprintButton
+@onready var interact_btn: Button = $SafeArea/Layout/BottomRow/InteractButton
+@onready var menu_btn: Button = $SafeArea/Layout/TopRow/MenuButton
+@onready var stats_label: Label = $SafeArea/Layout/TopRow/StatsLabel
+@onready var prompt_label: Label = $SafeArea/Layout/PromptLabel
 
 var _look_touch_idx: int = -1
 
@@ -35,16 +35,14 @@ func _ready() -> void:
 	_refresh_stats()
 
 func set_active_prompt(station_prompt_key: String) -> void:
-	if station_prompt_key == "":
-		interact_btn.visible = false
-		prompt_label.visible = false
-	else:
-		interact_btn.visible = true
-		prompt_label.visible = true
+	var has_prompt := not station_prompt_key.is_empty()
+	interact_btn.visible = has_prompt
+	prompt_label.visible = has_prompt
+	if has_prompt:
 		prompt_label.text = LocalizationManager.tr_key(station_prompt_key, station_prompt_key)
 
 func _refresh_stats() -> void:
-	var p := GameManager.player_data
+	var p: Dictionary = GameManager.player_data
 	stats_label.text = "%s · %d ₺ · %d %s · %s %d %02d:%02d" % [
 		str(p.get("character_name", "Creator")),
 		int(p.get("money", 500)),
