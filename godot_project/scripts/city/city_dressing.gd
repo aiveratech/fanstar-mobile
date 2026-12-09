@@ -82,6 +82,49 @@ func _decorate_building(origin: Vector3, label: String, accent: Material) -> voi
 	root.name = label + "Facade"
 	root.position = origin
 	add_child(root)
+
+	# Use the real Quaternius city models when imported. Keep the procedural
+	# facade as a safe fallback so the scene remains playable without the pack.
+	var model_by_label := {
+		"HOME": "Building_Large_2.gltf",
+		"CAFE": "Building_Medium_2_001.gltf",
+		"TECH": "Building_Small_1.gltf",
+		"STUDIO": "Building_Medium_2_001.gltf"
+	}
+	var scale_by_label := {
+		"HOME": 0.26,
+		"CAFE": 0.34,
+		"TECH": 0.40,
+		"STUDIO": 0.34
+	}
+	var center_offset_by_label := {
+		"HOME": Vector3(-0.26, 0.0, 2.08),
+		"CAFE": Vector3(0.0, 0.0, 2.02),
+		"TECH": Vector3(0.40, 0.0, 1.98),
+		"STUDIO": Vector3(0.0, 0.0, 2.02)
+	}
+	var model_file := str(model_by_label.get(label, ""))
+	var model_path := "res://assets/environment/quaternius/downtown-city-megakit/" + model_file
+	var packed := load(model_path) as PackedScene if not model_file.is_empty() and ResourceLoader.exists(model_path) else null
+	if packed != null:
+		var building := packed.instantiate() as Node3D
+		if building != null:
+			building.name = label + "QuaterniusBuilding"
+			building.scale = Vector3.ONE * float(scale_by_label.get(label, 0.30))
+			building.position = center_offset_by_label.get(label, Vector3.ZERO)
+			root.add_child(building)
+			var placeholder_paths := {
+				"HOME": "ApartmentBlock/Mesh",
+				"CAFE": "CafeBlock/Mesh",
+				"TECH": "TechBlock/Mesh",
+				"STUDIO": "AgencyBlock/Mesh"
+			}
+			var placeholder := get_tree().current_scene.get_node_or_null(str(placeholder_paths.get(label, ""))) as MeshInstance3D
+			if placeholder != null:
+				placeholder.visible = false
+			return
+
+	# Low-cost fallback for first boot or a missing optional asset download.
 	_box(root, "EntranceCanopy", Vector3(2.8, 0.22, 0.9), Vector3(0, 1.35, 2.58), accent)
 	_box(root, "EntranceDoor", Vector3(1.15, 2.3, 0.08), Vector3(0, 1.15, 2.56), _materials["dark"])
 	_box(root, "SignBacking", Vector3(3.6, 0.72, 0.12), Vector3(0, 2.8, 2.56), _materials["dark"])
