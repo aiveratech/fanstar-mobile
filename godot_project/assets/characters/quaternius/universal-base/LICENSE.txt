@@ -1,14 +1,7 @@
-Quaternius Universal Base Characters — CC0 1.0 Universal
-
-The publisher identifies this pack as CC0 and permits personal, educational,
-and commercial use. No attribution is required by CC0; credit is retained here
-as provenance.
-
+Quaternius — Universal Base Characters
 Author: Quaternius
-Official pack: https://quaternius.com/packs/universalbasecharacters.html
-Official free download: https://quaternius.itch.io/universal-base-characters
-License: https://creativecommons.org/publicdomain/zero/1.0/legalcode
-
-This directory contains the free Standard male/female full-body glTF models,
-their required binary geometry and texture maps. The official publisher's
-license and terms govern the assets.
+Source: https://quaternius.com/packs/universalbasecharacters.html
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+The original creator states these assets may be used in personal, educational and commercial projects.
+This attribution record is retained for provenance; CC0 does not require attribution.
