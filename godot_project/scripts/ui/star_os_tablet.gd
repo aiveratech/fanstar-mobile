@@ -39,8 +39,7 @@ func _ready() -> void:
 	close_btn.pressed.connect(func():
 		AudioManager.play_click()
 		visible = false
-		var scene_root := get_parent()
-		var mobile_hud := scene_root.get_node_or_null("MobileControls") if scene_root else null
+		var mobile_hud := get_tree().get_first_node_in_group("mobile_hud")
 		if mobile_hud:
 			mobile_hud.visible = true
 		closed.emit()
@@ -55,8 +54,7 @@ func _ready() -> void:
 	refresh_all()
 
 func open_tab(tab_idx: int = 0) -> void:
-	var scene_root := get_parent()
-	var mobile_hud := scene_root.get_node_or_null("MobileControls") if scene_root else null
+	var mobile_hud := get_tree().get_first_node_in_group("mobile_hud")
 	if mobile_hud:
 		mobile_hud.visible = false
 	visible = true
