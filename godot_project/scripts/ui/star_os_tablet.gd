@@ -153,18 +153,18 @@ func _refresh_economy() -> void:
 	_clear_children(econ_list)
 	var ledger: Array = SaveManager.current_payload.get("economy_ledger", [])
 	var inc := 0
-	var exp := 0
+	var expense_total := 0
 	for entry in ledger:
 		var amt := int(entry.get("amount", 0))
 		if str(entry.get("type", "")) == "income":
 			inc += amt
 		else:
-			exp += amt
+			expense_total += amt
 		var lbl := Label.new()
 		var sign_txt := "+" if str(entry.get("type", "")) == "income" else "-"
 		lbl.text = "Gün %d · %s: %s%d ₺" % [int(entry.get("day", 1)), str(entry.get("label", "")), sign_txt, amt]
 		econ_list.add_child(lbl)
-	econ_summary.text = "Gelir: +%d ₺ · Gider: -%d ₺ · Net: %d ₺" % [inc, exp, inc - exp]
+	econ_summary.text = "Gelir: +%d ₺ · Gider: -%d ₺ · Net: %d ₺" % [inc, expense_total, inc - expense_total]
 
 func _on_found_agency() -> void:
 	if AgencyManager.found_agency(agency_name_input.text):
