@@ -443,6 +443,9 @@ func _setup_animation_retarget() -> void:
 	if _source_skeleton == null or _source_animation_player == null:
 		push_warning("[FANSTAR] Kaynak Skeleton3D veya AnimationPlayer bulunamadı.")
 		return
+	# Retarget kaynağını manuel ilerlet: oyuncu ve karakter oluşturucu aynı
+	# animasyon zamanlamasını kullanır; poz kopyalanmadan önce kare kesin uygulanır.
+	_source_animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_build_retarget_pairs()
 	_retarget_ready = _retarget_pairs.size() >= 12
 	if _retarget_ready:
@@ -504,10 +507,11 @@ func _play_retarget_animation(preferred_name: String) -> void:
 		_source_animation_player.play(selected, 0.18)
 		_retarget_animation_name = selected
 
-func _apply_retarget_pose() -> void:
-	if not _retarget_ready or _source_skeleton == null or _target_skeleton == null:
+func _apply_retarget_pose(delta: float) -> void:
+	if not _retarget_ready or _source_skeleton == null or _target_skeleton == null or _source_animation_player == null:
 		return
-	_source_animation_player.advance(0.0)
+	# AnimationPlayer MANUAL modda olduğu için her kareyi burada bir kez ilerlet.
+	_source_animation_player.advance(delta)
 	_source_skeleton.force_update_all_bone_transforms()
 	for pair in _retarget_pairs:
 		var source_idx := pair.x
@@ -651,7 +655,7 @@ func animate_pose(delta: float, speed: float, is_sprinting: bool, is_sitting: bo
 		elif speed > 0.15:
 			desired_retarget = "Sprint_Loop" if is_sprinting else "Walk_Loop"
 		_play_retarget_animation(desired_retarget)
-		_apply_retarget_pose()
+		_apply_retarget_pose(delta)
 		return
 	if _external_animation_player != null:
 		var desired := "Idle"
