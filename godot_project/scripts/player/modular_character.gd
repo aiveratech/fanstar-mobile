@@ -346,12 +346,38 @@ func _try_load_realistic_model(app: Dictionary) -> bool:
 	if app.has("model_rotation_y"):
 		_external_model.rotation.y = float(app.get("model_rotation_y", 0.0))
 	add_child(_external_model)
+	_apply_external_appearance(_external_model, app)
 	_external_animation_player = _find_animation_player(_external_model)
 	if _external_animation_player != null:
 		_ensure_external_loops(_external_animation_player)
 		_play_external_animation("Idle")
 	print("[FANSTAR] Gerçekçi GLB karakter yüklendi: " + model_path)
 	return true
+
+func _apply_external_appearance(root: Node, app: Dictionary) -> void:
+	var hair_color := Color.html(str(app.get("hair_color", "#1C1917")))
+	var eye_color := Color.html(str(app.get("eye_color", "#3B2F2F")))
+	var outfit_color := Color.html(str(app.get("outfit_color", "#1E293B")))
+	_apply_external_materials_recursive(root, hair_color, eye_color, outfit_color)
+
+func _apply_external_materials_recursive(node: Node, hair_color: Color, eye_color: Color, outfit_color: Color) -> void:
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		var mesh_name := mesh_node.name.to_lower()
+		var source_material: Material = mesh_node.get_surface_override_material(0)
+		if source_material == null and mesh_node.mesh != null and mesh_node.mesh.get_surface_count() > 0:
+			source_material = mesh_node.mesh.surface_get_material(0)
+		if source_material is StandardMaterial3D:
+			var material := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+			if mesh_name.contains("eyebrow") or mesh_name.contains("hair"):
+				material.albedo_color = hair_color
+			elif mesh_name.contains("eye"):
+				material.albedo_color = eye_color
+			else:
+				material.albedo_color = Color.WHITE.lerp(outfit_color, 0.22)
+			mesh_node.set_surface_override_material(0, material)
+	for child in node.get_children():
+		_apply_external_materials_recursive(child, hair_color, eye_color, outfit_color)
 
 func _ensure_external_loops(anim_player: AnimationPlayer) -> void:
 	for anim_name in anim_player.get_animation_list():
@@ -491,6 +517,18 @@ func animate_pose(delta: float, speed: float, is_sprinting: bool, is_sitting: bo
 		elif speed > 0.15:
 			desired = "Run" if is_sprinting else "Walk"
 		_play_external_animation(desired)
+		return
+	if _external_model != null:
+		# Temporary responsive motion while the full retargeted animation set is integrated.
+		var moving := speed > 0.15 and not is_sitting
+		if moving:
+			_walk_phase += delta * (12.0 if is_sprinting else 8.0)
+		var target_bob := absf(sin(_walk_phase)) * (0.035 if moving else 0.0)
+		if is_sitting:
+			target_bob = -0.22
+		_external_model.position.y = lerpf(_external_model.position.y, target_bob, 1.0 - exp(-10.0 * delta))
+		var target_lean := -0.07 if moving else 0.0
+		_external_model.rotation.x = lerpf(_external_model.rotation.x, target_lean, 1.0 - exp(-8.0 * delta))
 		return
 	if body_pivot == null:
 		return
