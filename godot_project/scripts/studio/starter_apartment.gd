@@ -35,6 +35,7 @@ func _ready() -> void:
 	player.nearest_interactable_changed.connect(_on_nearest_changed)
 	player.interacted_with.connect(_on_interacted)
 	_sync_studio_upgrades()
+	_build_studio_visuals()
 
 func _sync_studio_upgrades() -> void:
 	var studio: Dictionary = SaveManager.current_payload.get("studio", {})
@@ -82,3 +83,89 @@ func _on_interacted(station: InteractableStation) -> void:
 			GameManager.load_scene("res://scenes/menus/character_creator.tscn")
 		"door":
 			GameManager.load_scene("res://scenes/city/city_plaza.tscn")
+
+
+# Low-cost visual dressing: adds depth and lived-in detail without extra textures or imported assets.
+func _build_studio_visuals() -> void:
+	var floor_mat := _visual_mat(Color("#263449"), 0.94)
+	var trim_mat := _visual_mat(Color("#C28B4E"), 0.62, 0.18)
+	var plant_mat := _visual_mat(Color("#3F805D"), 0.9)
+	var leaf_light := _visual_mat(Color("#6DA878"), 0.9)
+	var ceramic_mat := _visual_mat(Color("#D9E1E9"), 0.42)
+	var frame_mat := _visual_mat(Color("#101A2A"), 0.55, 0.25)
+	var warm_mat := _visual_mat(Color("#F4B85C"), 0.35, 0.1)
+
+	# Large rug softens the empty floor and visually anchors the lounge area.
+	_add_visual_box("StudioRug", Vector3(2.8, 0.035, 1.9), Vector3(1.15, 0.025, 0.95), floor_mat)
+	_add_visual_box("RugBorder", Vector3(2.86, 0.012, 1.96), Vector3(1.15, 0.048, 0.95), trim_mat)
+
+	# Framed creator awards / wall art on the back wall.
+	_add_visual_box("WallArtFrame", Vector3(1.55, 0.95, 0.075), Vector3(1.45, 2.2, -3.66), frame_mat)
+	_add_visual_box("WallArtCanvas", Vector3(1.38, 0.78, 0.025), Vector3(1.45, 2.2, -3.61), warm_mat)
+	_add_visual_box("WallArtAccent", Vector3(0.12, 0.62, 0.035), Vector3(1.0, 2.2, -3.585), ceramic_mat)
+
+	# Compact shelving unit on the right wall with books and storage boxes.
+	_add_visual_box("CreatorShelf", Vector3(0.22, 1.65, 1.45), Vector3(4.18, 0.84, -1.45), frame_mat)
+	for y in [0.22, 0.78, 1.34]:
+		_add_visual_box("ShelfBoard", Vector3(0.34, 0.07, 1.52), Vector3(4.02, y, -1.45), trim_mat)
+	for i in range(4):
+		var book_mat := _visual_mat([Color("#D97757"), Color("#4D83A6"), Color("#E0C078"), Color("#6B9A78")][i], 0.8)
+		_add_visual_box("ShelfBook", Vector3(0.22, 0.38 + float(i % 2) * 0.12, 0.12), Vector3(3.92, 0.48, -1.92 + i * 0.24), book_mat)
+
+	# Potted plant adds a natural silhouette beside the studio desk.
+	var pot := _add_visual_cylinder("PlantPot", 0.22, 0.34, Vector3(-3.75, 0.17, -2.7), ceramic_mat)
+	var stem := _add_visual_cylinder("PlantStem", 0.045, 0.62, Vector3(-3.75, 0.62, -2.7), trim_mat)
+	for i in range(5):
+		var leaf := MeshInstance3D.new()
+		leaf.name = "PlantLeaf"
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.22
+		sphere.height = 0.42
+		sphere.radial_segments = 7
+		sphere.rings = 4
+		leaf.mesh = sphere
+		leaf.position = Vector3(-3.75 + sin(float(i) * TAU / 5.0) * 0.24, 0.9 + float(i % 2) * 0.12, -2.7 + cos(float(i) * TAU / 5.0) * 0.24)
+		leaf.scale = Vector3(0.75, 1.0, 0.65)
+		leaf.material_override = plant_mat if i % 2 == 0 else leaf_light
+		add_child(leaf)
+
+	# Warm practical fill light reduces the harsh single-shadow look on mobile.
+	var fill := OmniLight3D.new()
+	fill.name = "StudioWarmFill"
+	fill.position = Vector3(0.0, 2.65, 0.3)
+	fill.light_color = Color("#FFD7A0")
+	fill.light_energy = 0.72
+	fill.omni_range = 7.5
+	add_child(fill)
+
+func _visual_mat(color: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	material.metallic = metallic
+	return material
+
+func _add_visual_box(node_name: String, size: Vector3, pos: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	instance.mesh = mesh
+	instance.position = pos
+	instance.material_override = material
+	add_child(instance)
+	return instance
+
+func _add_visual_cylinder(node_name: String, radius: float, height: float, pos: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = 10
+	instance.mesh = mesh
+	instance.position = pos
+	instance.material_override = material
+	add_child(instance)
+	return instance
