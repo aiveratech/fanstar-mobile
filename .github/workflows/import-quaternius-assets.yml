@@ -1,0 +1,74 @@
+name: Import Quaternius CC0 Character Assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-quaternius-assets.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Quaternius Standard character files
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="godot_project/assets/characters/quaternius/universal-base"
+          BASE="https://raw.githubusercontent.com/olccamy/CanvasPro/master/assets/characters/quaternius/universal-base"
+          mkdir -p "$DEST"
+          FILES=(
+            "Superhero_Female_FullBody.gltf"
+            "Superhero_Female_FullBody.bin"
+            "Superhero_Male_FullBody.gltf"
+            "Superhero_Male_FullBody.bin"
+            "T_Hair_2_Normal.png"
+            "T_Hair_2_BaseColor.png"
+            "T_Hair_1_Normal_png.png"
+            "T_Hair_1_BaseColor.png"
+            "T_Eye_Normal_png.png"
+            "T_Eye_Brown.png"
+            "T_Superhero_Female_Normal.png"
+            "T_Superhero_Female_Dark_BaseColor.png"
+            "T_Superhero_Female_Roughness.png"
+            "T_Superhero_Male_Normal.png"
+            "T_Superhero_Male_Dark.png"
+            "T_Superhero_Male_Roughness.png"
+            "SOURCE.md"
+          )
+          for FILE in "${FILES[@]}"; do
+            curl --fail --location --retry 3 "$BASE/$FILE" --output "$DEST/$FILE"
+          done
+          cat > "$DEST/LICENSE.txt" <<'EOF'
+          Quaternius Universal Base Characters — CC0 1.0 Universal
+
+          The publisher identifies this pack as CC0 and permits personal, educational,
+          and commercial use. No attribution is required by CC0; credit is retained here
+          as provenance.
+
+          Author: Quaternius
+          Official pack: https://quaternius.com/packs/universalbasecharacters.html
+          Official free download: https://quaternius.itch.io/universal-base-characters
+          License: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+          This directory contains the free Standard male/female full-body glTF models,
+          their required binary geometry and texture maps. The official publisher's
+          license and terms govern the assets.
+          EOF
+      - name: Commit imported assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot_project/assets/characters/quaternius/universal-base
+          if git diff --cached --quiet; then
+            echo "No asset changes to commit."
+            exit 0
+          fi
+          git commit -m "Import Quaternius CC0 male and female character assets"
+          git push
