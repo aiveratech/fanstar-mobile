@@ -97,7 +97,7 @@ func _build_studio_visuals() -> void:
 
 	# Large rug softens the empty floor and visually anchors the lounge area.
 	_add_visual_box("StudioRug", Vector3(2.8, 0.035, 1.9), Vector3(1.15, 0.025, 0.95), floor_mat)
-	_add_visual_box("RugBorder", Vector3(2.86, 0.012, 1.96), Vector3(1.15, 0.048, 0.95), trim_mat)
+	_add_visual_box("RugBorder", Vector3(2.86, 0.012, 1.96), Vector3(1.15, 0.012, 0.95), trim_mat)
 
 	# Framed creator awards / wall art on the back wall.
 	_add_visual_box("WallArtFrame", Vector3(1.55, 0.95, 0.075), Vector3(1.45, 2.2, -3.66), frame_mat)
