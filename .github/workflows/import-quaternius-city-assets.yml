@@ -1,0 +1,94 @@
+name: Import Quaternius Downtown City CC0 Assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-quaternius-city-assets.yml"
+      - "godot_project/scripts/city/city_dressing.gd"
+      - "godot_project/scenes/city/city_plaza.tscn"
+
+permissions:
+  contents: write
+
+jobs:
+  import-city-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import selected Godot-ready city models and dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import urllib.parse
+          import urllib.request
+
+          base = "https://raw.githubusercontent.com/tilakpatell/tilakverse-assets/main/"
+          source_dir = "quaternius/downtown-city-megakit/Exports/glTF (Godot)/"
+          dest = pathlib.Path("godot_project/assets/environment/quaternius/downtown-city-megakit")
+          dest.mkdir(parents=True, exist_ok=True)
+
+          models = [
+              "Building_Large_2.gltf",
+              "Building_Medium_2_001.gltf",
+              "Building_Small_1.gltf",
+          ]
+
+          def fetch(source_path, target_path):
+              url = base + urllib.parse.quote(source_path, safe="/")
+              request = urllib.request.Request(url, headers={"User-Agent": "FANSTAR-Asset-Importer"})
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  data = response.read()
+              target_path.parent.mkdir(parents=True, exist_ok=True)
+              target_path.write_bytes(data)
+              print(f"Imported {target_path} ({len(data)} bytes)")
+              return data
+
+          downloaded = set()
+          for model in models:
+              gltf_path = dest / model
+              raw = fetch(source_dir + model, gltf_path)
+              document = json.loads(raw)
+              dependencies = []
+              for section in ("buffers", "images"):
+                  for item in document.get(section, []):
+                      uri = item.get("uri", "")
+                      if uri and not uri.startswith("data:"):
+                          dependencies.append(uri)
+              for dependency in dependencies:
+                  if dependency in downloaded:
+                      continue
+                  downloaded.add(dependency)
+                  fetch(source_dir + dependency, dest / dependency)
+
+          license_source = "quaternius/downtown-city-megakit/License_Standard.txt"
+          fetch(license_source, dest / "LICENSE.txt")
+          (dest / "SOURCE.md").write_text(
+              "# Downtown City MegaKit — selected Godot glTF assets\n\n"
+              "- Creator: Quaternius\n"
+              "- Official pack: https://quaternius.com/packs/downtowncitymegakit.html\n"
+              "- Source mirror: https://github.com/tilakpatell/tilakverse-assets\n"
+              "- License: CC0 1.0 Universal (see LICENSE.txt)\n"
+              "- Imported models: Building_Large_2, Building_Medium_2_001, Building_Small_1\n"
+              "- Only the free Standard subset is used; no paid Source files are included.\n"
+              "- Model dependencies (glTF binary buffers and referenced textures) are stored beside the models.\n",
+              encoding="utf-8"
+          )
+          PY
+      - name: Commit imported assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot_project/assets/environment/quaternius/downtown-city-megakit
+          if git diff --cached --quiet; then
+            echo "City asset pack is already up to date."
+            exit 0
+          fi
+          git commit -m "Import Quaternius CC0 modular city building assets"
+          git push
