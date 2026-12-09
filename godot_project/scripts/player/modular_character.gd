@@ -91,9 +91,9 @@ func rebuild_from_appearance(app: Dictionary) -> void:
 
 	# Keep the two body silhouettes clearly distinguishable in the procedural fallback.
 	# The values are proportions, not separate character rigs, so clothing and animation stay compatible.
-	var shoulder_w: float = 0.335 if is_female else 0.43
-	var waist_w: float = 0.205 if is_female else 0.295
-	var hip_w: float = 0.355 if is_female else 0.305
+	var shoulder_w: float = 0.315 if is_female else 0.43
+	var waist_w: float = 0.185 if is_female else 0.295
+	var hip_w: float = 0.375 if is_female else 0.305
 
 	# Seamless Pelvis + Belt
 	var pelvis := _make_cylinder(waist_w * 0.52, hip_w * 0.51, 0.16, pants_mat)
