@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="2_joy"]
 
 [node name="MobileControls" type="CanvasLayer"]
+layer = 10
 script = ExtResource("1_hud")
 
 [node name="LookDragZone" type="Control" parent="."]
@@ -22,77 +23,92 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
 
-[node name="TopRow" type="HBoxContainer" parent="SafeArea"]
+[node name="Layout" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
-size_flags_vertical = 0
+theme_override_constants/separation = 8
 mouse_filter = 2
 
-[node name="StatsLabel" type="Label" parent="SafeArea/TopRow"]
+[node name="TopRow" type="HBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="StatsLabel" type="Label" parent="SafeArea/Layout/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 text = "Creator · 500 ₺ · 0 Takipçi · Gün 1 09:00"
+vertical_alignment = 1
 
-[node name="MenuButton" type="Button" parent="SafeArea/TopRow"]
-custom_minimum_size = Vector2(96, 44)
+[node name="MenuButton" type="Button" parent="SafeArea/Layout/TopRow"]
+custom_minimum_size = Vector2(82, 42)
 layout_mode = 2
 text = "Menü"
 
-[node name="PromptLabel" type="Label" parent="SafeArea"]
+[node name="VerticalSpacer" type="Control" parent="SafeArea/Layout"]
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 8
-theme_override_colors/font_color = Color(0.960784, 0.619608, 0.0431373, 1)
-theme_override_font_sizes/font_size = 18
-text = "Etkileş"
-
-[node name="BottomRow" type="HBoxContainer" parent="SafeArea"]
-layout_mode = 2
-size_flags_vertical = 8
+size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="JoystickBase" type="Panel" parent="SafeArea/BottomRow"]
-custom_minimum_size = Vector2(140, 140)
+[node name="PromptLabel" type="Label" parent="SafeArea/Layout"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.960784, 0.619608, 0.0431373, 1)
+theme_override_font_sizes/font_size = 16
+text = "Etkileş"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomRow" type="HBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="JoystickBase" type="Panel" parent="SafeArea/Layout/BottomRow"]
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 script = ExtResource("2_joy")
 
-[node name="Knob" type="Panel" parent="SafeArea/BottomRow/JoystickBase"]
-custom_minimum_size = Vector2(56, 56)
+[node name="Knob" type="Panel" parent="SafeArea/Layout/BottomRow/JoystickBase"]
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 0
-offset_left = 42.0
-offset_top = 42.0
-offset_right = 98.0
-offset_bottom = 98.0
+offset_left = 32.0
+offset_top = 32.0
+offset_right = 80.0
+offset_bottom = 80.0
 mouse_filter = 2
 
-[node name="Spacer" type="Control" parent="SafeArea/BottomRow"]
+[node name="Spacer" type="Control" parent="SafeArea/Layout/BottomRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="InteractButton" type="Button" parent="SafeArea/BottomRow"]
-custom_minimum_size = Vector2(110, 56)
+[node name="InteractButton" type="Button" parent="SafeArea/Layout/BottomRow"]
+custom_minimum_size = Vector2(82, 52)
 layout_mode = 2
 size_flags_vertical = 4
 text = "Etkileş"
 
-[node name="ActionPad" type="VBoxContainer" parent="SafeArea/BottomRow"]
+[node name="ActionPad" type="VBoxContainer" parent="SafeArea/Layout/BottomRow"]
 layout_mode = 2
 size_flags_vertical = 8
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
-[node name="SprintButton" type="Button" parent="SafeArea/BottomRow/ActionPad"]
-custom_minimum_size = Vector2(88, 52)
+[node name="SprintButton" type="Button" parent="SafeArea/Layout/BottomRow/ActionPad"]
+custom_minimum_size = Vector2(72, 48)
 layout_mode = 2
 text = "Koş"
 
-[node name="JumpButton" type="Button" parent="SafeArea/BottomRow/ActionPad"]
-custom_minimum_size = Vector2(88, 52)
+[node name="JumpButton" type="Button" parent="SafeArea/Layout/BottomRow/ActionPad"]
+custom_minimum_size = Vector2(72, 48)
 layout_mode = 2
 text = "Zıpla"
 
@@ -103,12 +119,13 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -210.0
+offset_left = -190.0
 offset_top = -90.0
-offset_right = 210.0
+offset_right = 190.0
 offset_bottom = 90.0
 grow_horizontal = 2
 grow_vertical = 2
+z_index = 20
 
 [node name="VBox" type="VBoxContainer" parent="NoticePanel"]
 layout_mode = 2
