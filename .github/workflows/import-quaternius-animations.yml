@@ -1,0 +1,50 @@
+name: Import Quaternius Universal Animation Library
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-quaternius-animations.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import-animations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download free Quaternius Godot animation library
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="godot_project/assets/animations/quaternius/universal-animation-library"
+          BASE="https://raw.githubusercontent.com/J-Ponzo/gltf-universal-animation-library/main/glTF"
+          mkdir -p "$DEST"
+          curl --fail --location --retry 3 "$BASE/AnimationLibrary_Godot_Standard.gltf" --output "$DEST/AnimationLibrary_Godot_Standard.gltf"
+          curl --fail --location --retry 3 "$BASE/AnimationLibrary_Godot_Standard.bin" --output "$DEST/AnimationLibrary_Godot_Standard.bin"
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/J-Ponzo/gltf-universal-animation-library/main/LICENSE" --output "$DEST/LICENSE.txt"
+          cat > "$DEST/SOURCE.md" <<'EOF'
+          # Quaternius Universal Animation Library — Standard
+
+          - Publisher: Quaternius
+          - Original official page: https://quaternius.itch.io/universal-animation-library
+          - Official pack page: https://quaternius.com/packs/universalanimationlibrary.html
+          - License: CC0 1.0 Universal
+          - Godot-ready glTF Standard export mirrored from J-Ponzo/gltf-universal-animation-library.
+          - The mirror describes its contents as the free Standard release distributed by Quaternius.
+          - Verify the imported animation names and retarget compatibility against FANSTAR's character skeleton before runtime use.
+          EOF
+      - name: Commit animation assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot_project/assets/animations/quaternius/universal-animation-library
+          if git diff --cached --quiet; then
+            echo "No animation asset changes."
+            exit 0
+          fi
+          git commit -m "Import Quaternius CC0 humanoid animation library"
+          git push
