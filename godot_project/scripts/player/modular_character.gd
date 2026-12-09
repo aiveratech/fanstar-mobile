@@ -28,6 +28,14 @@ var _expression_elapsed: float = 0.0
 var _external_model: Node3D = null
 var _external_animation_player: AnimationPlayer = null
 var _external_animation_name: String = ""
+var _animation_source: Node3D = null
+var _source_skeleton: Skeleton3D = null
+var _target_skeleton: Skeleton3D = null
+var _source_animation_player: AnimationPlayer = null
+var _retarget_pairs: Array[Vector2i] = []
+var _retarget_animation_name: String = ""
+var _retarget_ready: bool = false
+
 
 func _ready() -> void:
 	var appearance: Dictionary = SaveManager.current_payload.get("character_appearance", {})
@@ -56,6 +64,7 @@ func rebuild_from_appearance(app: Dictionary) -> void:
 	_external_model = null
 	_external_animation_player = null
 	_external_animation_name = ""
+	_clear_animation_retarget()
 
 	# If a rigged GLB exists, use it. Otherwise keep the original procedural fallback.
 	if _try_load_realistic_model(app):
@@ -347,7 +356,9 @@ func _try_load_realistic_model(app: Dictionary) -> bool:
 		_external_model.rotation.y = float(app.get("model_rotation_y", 0.0))
 	add_child(_external_model)
 	_apply_external_appearance(_external_model, app)
+	_target_skeleton = _find_skeleton(_external_model)
 	_external_animation_player = _find_animation_player(_external_model)
+	_setup_animation_retarget()
 	if _external_animation_player != null:
 		_ensure_external_loops(_external_animation_player)
 		_play_external_animation("Idle")
@@ -386,6 +397,129 @@ func _ensure_external_loops(anim_player: AnimationPlayer) -> void:
 			var anim := anim_player.get_animation(anim_name)
 			if anim != null:
 				anim.loop_mode = Animation.LOOP_LINEAR
+
+
+func _clear_animation_retarget() -> void:
+	if is_instance_valid(_animation_source):
+		_animation_source.queue_free()
+	_animation_source = null
+	_source_skeleton = null
+	_target_skeleton = null
+	_source_animation_player = null
+	_retarget_pairs.clear()
+	_retarget_animation_name = ""
+	_retarget_ready = false
+
+func _find_skeleton(root: Node) -> Skeleton3D:
+	if root is Skeleton3D:
+		return root as Skeleton3D
+	for child in root.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
+
+func _setup_animation_retarget() -> void:
+	if _target_skeleton == null:
+		push_warning("[FANSTAR] Target Skeleton3D bulunamadı.")
+		return
+	var library_path := "res://assets/animations/quaternius/universal-animation-library/AnimationLibrary_Godot_Standard.gltf"
+	if not ResourceLoader.exists(library_path):
+		push_warning("[FANSTAR] Quaternius animasyon kütüphanesi bulunamadı.")
+		return
+	var packed := load(library_path) as PackedScene
+	if packed == null:
+		push_warning("[FANSTAR] Animasyon kaynağı PackedScene olarak yüklenemedi.")
+		return
+	_animation_source = packed.instantiate() as Node3D
+	if _animation_source == null:
+		push_warning("[FANSTAR] Animasyon kaynağının kökü Node3D değil.")
+		return
+	_animation_source.name = "FANSTAR_AnimationSource"
+	_animation_source.visible = false
+	add_child(_animation_source)
+	_source_skeleton = _find_skeleton(_animation_source)
+	_source_animation_player = _find_animation_player(_animation_source)
+	if _source_skeleton == null or _source_animation_player == null:
+		push_warning("[FANSTAR] Kaynak Skeleton3D veya AnimationPlayer bulunamadı.")
+		return
+	_build_retarget_pairs()
+	_retarget_ready = _retarget_pairs.size() >= 12
+	if _retarget_ready:
+		print("[FANSTAR] Humanoid retarget hazır: %d kemik." % _retarget_pairs.size())
+		_play_retarget_animation("Idle_Loop")
+	else:
+		push_warning("[FANSTAR] Retarget eşleşmesi yetersiz: %d kemik." % _retarget_pairs.size())
+
+func _build_retarget_pairs() -> void:
+	_retarget_pairs.clear()
+	var aliases := {
+		"hips": ["DEF-hips", "pelvis", "Hips"],
+		"spine": ["DEF-spine.001", "spine_01", "Spine"],
+		"chest": ["DEF-spine.002", "spine_02", "Chest"],
+		"upperchest": ["DEF-spine.003", "spine_03", "UpperChest"],
+		"neck": ["DEF-neck", "neck_01", "Neck"],
+		"head": ["DEF-head", "Head"],
+		"leftshoulder": ["DEF-shoulder.L", "clavicle_l", "LeftShoulder"],
+		"leftupperarm": ["DEF-upper_arm.L", "upperarm_l", "LeftUpperArm"],
+		"leftlowerarm": ["DEF-forearm.L", "lowerarm_l", "LeftLowerArm"],
+		"lefthand": ["DEF-hand.L", "hand_l", "LeftHand"],
+		"rightshoulder": ["DEF-shoulder.R", "clavicle_r", "RightShoulder"],
+		"rightupperarm": ["DEF-upper_arm.R", "upperarm_r", "RightUpperArm"],
+		"rightlowerarm": ["DEF-forearm.R", "lowerarm_r", "RightLowerArm"],
+		"righthand": ["DEF-hand.R", "hand_r", "RightHand"],
+		"leftupperleg": ["DEF-thigh.L", "thigh_l", "LeftUpperLeg"],
+		"leftlowerleg": ["DEF-shin.L", "calf_l", "LeftLowerLeg"],
+		"leftfoot": ["DEF-foot.L", "foot_l", "LeftFoot"],
+		"rightupperleg": ["DEF-thigh.R", "thigh_r", "RightUpperLeg"],
+		"rightlowerleg": ["DEF-shin.R", "calf_r", "RightLowerLeg"],
+		"rightfoot": ["DEF-foot.R", "foot_r", "RightFoot"]
+	}
+	for humanoid_key in aliases:
+		var source_name := ""
+		var target_name := ""
+		for candidate in aliases[humanoid_key]:
+			if _source_skeleton.find_bone(candidate) >= 0:
+				source_name = candidate
+				break
+		for candidate in aliases[humanoid_key]:
+			if _target_skeleton.find_bone(candidate) >= 0:
+				target_name = candidate
+				break
+		if source_name.is_empty() or target_name.is_empty():
+			continue
+		_retarget_pairs.append(Vector2i(_source_skeleton.find_bone(source_name), _target_skeleton.find_bone(target_name)))
+
+func _play_retarget_animation(preferred_name: String) -> void:
+	if _source_animation_player == null:
+		return
+	var selected := ""
+	for animation_name in _source_animation_player.get_animation_list():
+		if str(animation_name).to_lower().contains(preferred_name.to_lower()):
+			selected = str(animation_name)
+			break
+	if selected.is_empty():
+		return
+	if selected != _retarget_animation_name:
+		_source_animation_player.play(selected, 0.18)
+		_retarget_animation_name = selected
+
+func _apply_retarget_pose() -> void:
+	if not _retarget_ready or _source_skeleton == null or _target_skeleton == null:
+		return
+	_source_animation_player.advance(0.0)
+	_source_skeleton.force_update_all_bone_transforms()
+	for pair in _retarget_pairs:
+		var source_idx := pair.x
+		var target_idx := pair.y
+		var source_rest := _source_skeleton.get_bone_global_rest(source_idx)
+		var source_pose := _source_skeleton.get_bone_global_pose(source_idx)
+		var target_rest := _target_skeleton.get_bone_global_rest(target_idx)
+		var rotation_delta := source_rest.basis.inverse() * source_pose.basis
+		var target_pose := target_rest
+		target_pose.basis = target_rest.basis * rotation_delta
+		_target_skeleton.set_bone_global_pose(target_idx, target_pose)
+	_target_skeleton.force_update_all_bone_transforms()
 
 func _find_animation_player(root: Node) -> AnimationPlayer:
 	if root is AnimationPlayer:
@@ -510,6 +644,15 @@ func animate_pose(delta: float, speed: float, is_sprinting: bool, is_sitting: bo
 			_expression = _base_expression
 			_expression_elapsed = 0.0
 
+	if _retarget_ready:
+		var desired_retarget := "Idle_Loop"
+		if is_sitting:
+			desired_retarget = "Sitting_Idle_Loop"
+		elif speed > 0.15:
+			desired_retarget = "Sprint_Loop" if is_sprinting else "Walk_Loop"
+		_play_retarget_animation(desired_retarget)
+		_apply_retarget_pose()
+		return
 	if _external_animation_player != null:
 		var desired := "Idle"
 		if is_sitting:
