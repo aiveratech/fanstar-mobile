@@ -25,7 +25,7 @@ const OUTFIT_COLORS := ["#1E293B", "#F59E0B", "#E11D48"]
 const OUTFIT_STYLES := ["hoodie", "jacket", "blazer"]
 const ACCESSORY_KEYS := ["none", "headphones", "glasses", "cap"]
 const EXPRESSION_KEYS := ["neutral", "happy", "excited", "focused", "tired", "sad"]
-const MIN_CAMERA_DISTANCE := 1.45
+const MIN_CAMERA_DISTANCE := 1.25
 const MAX_CAMERA_DISTANCE := 4.2
 
 var _appearance: Dictionary = {}
@@ -34,7 +34,7 @@ var _touch_points: Dictionary = {}
 var _last_pinch_distance := 0.0
 var _auto_rotate := true
 var _angular_velocity := 0.0
-var _target_cam_dist := 2.55
+var _target_cam_dist := 1.85
 
 func _ready() -> void:
 	_appearance = SaveManager.current_payload.get("character_appearance", {}).duplicate(true)
@@ -135,7 +135,7 @@ func _apply_camera_framing(weight: float) -> void:
 	if not preview_camera:
 		return
 	var zoom_t := inverse_lerp(MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE, _target_cam_dist)
-	var target_y := lerpf(1.52, 1.05, zoom_t)
+	var target_y := lerpf(1.42, 1.05, zoom_t)
 	var target_pitch := lerpf(-0.08, -0.20, zoom_t)
 	preview_camera.position.z = lerpf(preview_camera.position.z, _target_cam_dist, weight)
 	preview_camera.position.y = lerpf(preview_camera.position.y, target_y, weight)
