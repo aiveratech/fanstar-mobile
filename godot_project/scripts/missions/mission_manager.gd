@@ -34,6 +34,13 @@ static func evaluate_all() -> void:
 	var inv: Array = SaveManager.current_payload.get("inventory", [])
 	var studio: Dictionary = SaveManager.current_payload.get("studio", {})
 	var agency: Dictionary = SaveManager.current_payload.get("agency", {})
+	var ledger: Array = SaveManager.current_payload.get("economy_ledger", [])
+
+	var has_earned_income := false
+	for entry in ledger:
+		if str(entry.get("type", "")) == "income" and int(entry.get("amount", 0)) > 0:
+			has_earned_income = true
+			break
 
 	var has_hired := false
 	for e in agency.get("employees", []):
@@ -54,7 +61,7 @@ static func evaluate_all() -> void:
 		"m4": posts.size() >= 1,
 		"m5": posts.size() >= 3,
 		"m6": int(GameManager.player_data.get("followers", 0)) >= 100,
-		"m7": posts.size() >= 2 or int(GameManager.player_data.get("money", 0)) >= 750,
+		"m7": has_earned_income,
 		"m8": inv.size() >= 1,
 		"m9": int(studio.get("tier", 1)) >= 2 or int(studio.get("pc_level", 1)) >= 2,
 		"m10": bool(agency.get("founded", false)),
@@ -70,4 +77,9 @@ static func evaluate_all() -> void:
 			grant_xp(int(m["xp"]))
 
 	missions_data["completed_ids"] = completed
+	missions_data["active_id"] = ""
+	for m2 in get_missions():
+		if not completed.has(str(m2["id"])):
+			missions_data["active_id"] = str(m2["id"])
+			break
 	SaveManager.current_payload["missions"] = missions_data
