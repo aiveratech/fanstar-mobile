@@ -72,8 +72,15 @@ func _on_interacted(station: InteractableStation) -> void:
 	if _npcs.has(station.station_id):
 		var npc: NpcAgent = _npcs[station.station_id]
 		var line := npc.interact_with_player(player.global_position)
-		GameManager.player_data["reputation"] = int(GameManager.player_data.get("reputation", 10)) + 2
-		GameManager.stats_updated.emit()
-		SaveManager.save_game()
-		notice_label.text = "%s\n(+2 İtibar)" % line
+		var today := int(GameManager.player_data.get("day", 1))
+		var talked: Dictionary = SaveManager.current_payload.get("npc_talked", {})
+		var bonus_txt := ""
+		if int(talked.get(npc.npc_id, 0)) != today:
+			talked[npc.npc_id] = today
+			SaveManager.current_payload["npc_talked"] = talked
+			GameManager.player_data["reputation"] = int(GameManager.player_data.get("reputation", 10)) + 2
+			bonus_txt = "\n(+2 İtibar)" if LocalizationManager.current_language == "tr" else "\n(+2 Reputation)"
+			GameManager.stats_updated.emit()
+			SaveManager.save_game()
+		notice_label.text = line + bonus_txt
 		notice_panel.visible = true
