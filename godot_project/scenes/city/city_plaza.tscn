@@ -1,10 +1,11 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/city/city_plaza.gd" id="1_city"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/mobile_controls.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/star_os_tablet.tscn" id="4_tablet"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable_station.gd" id="5_station"]
+[ext_resource type="Script" path="res://scripts/city/city_dressing.gd" id="6_dressing"]
 
 [sub_resource type="Environment" id="Environment_city"]
 background_mode = 1
@@ -46,6 +47,9 @@ outer_radius = 0.58
 
 [node name="CityPlaza" type="Node3D"]
 script = ExtResource("1_city")
+
+[node name="CityDressing" type="Node3D" parent="."]
+script = ExtResource("6_dressing")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_city")
