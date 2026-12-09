@@ -41,6 +41,7 @@ func load_settings() -> void:
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH) # keep other sections (e.g. general/language)
 	cfg.set_value("graphics", "quality", int(graphics_quality))
 	cfg.set_value("graphics", "target_fps", target_fps)
 	cfg.set_value("audio", "master_volume", master_volume)
